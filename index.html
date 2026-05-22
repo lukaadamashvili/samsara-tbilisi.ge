@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAMSARA — Tbilisi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600;900&family=Raleway:wght@100;200;300;400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --gold: #c8a45a;
+    --gold-light: #e8c97a;
+    --gold-dim: #8a6e35;
+    --cream: #f5efe0;
+    --dark: #0a0806;
+    --dark2: #110e0a;
+    --dark3: #1a1510;
+    --dark4: #221c14;
+    --red: #8b1a1a;
+    --red-glow: #c02020;
+    --text-muted: #7a6a50;
+    --border: rgba(200,164,90,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; overflow-x: hidden; }
+
+  body {
+    background: var(--dark);
+    color: var(--cream);
+    font-family: 'Raleway', sans-serif;
+    font-weight: 200;
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  /* CUSTOM CURSOR */
+  #cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 99999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(200,164,90,0.6);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 99998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+  }
+
+  /* LOADING SCREEN */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: var(--dark);
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 1s ease, visibility 1s ease;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+
+  .loader-logo {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    animation: pulseGold 2s ease-in-out infinite;
+    margin-bottom: 2rem;
+  }
+  .loader-sub {
+    font-family: 'Raleway', sans-serif;
+    font-weight: 100;
+    font-size: 0.8rem;
+    letter-spacing: 0.5em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 4rem;
+  }
+  .loader-bar-wrap {
+    width: 200px;
+    height: 1px;
+    background: rgba(200,164,90,0.2);
+    position: relative;
+    overflow: hidden;
+  }
+  .loader-bar {
+    height: 100%;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    animation: loadingBar 2.5s ease-in-out forwards;
+    width: 0%;
+  }
+  @keyframes loadingBar {
+    0% { width: 0%; }
+    70% { width: 85%; }
+    100% { width: 100%; }
+  }
+  @keyframes pulseGold {
+    0%, 100% { opacity: 1; text-shadow: 0 0 40px rgba(200,164,90,0.5); }
+    50% { opacity: 0.7; text-shadow: 0 0 80px rgba(200,164,90,0.8); }
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 2rem 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(10,8,6,0.95), transparent);
+    backdrop-filter: blur(2px);
+    transition: all 0.4s ease;
+  }
+  nav.scrolled {
+    background: rgba(10,8,6,0.98);
+    padding: 1.2rem 4rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: 400;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 3rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    font-weight: 300;
+    position: relative;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--gold);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { opacity: 1; }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-reserve {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 0.7rem 1.8rem;
+    font-family: 'Raleway', sans-serif;
+    font-weight: 300;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.3s ease;
+    text-decoration: none;
+  }
+  .nav-reserve:hover {
+    background: var(--gold);
+    color: var(--dark);
+  }
+
+  /* HERO */
+  #hero {
+    position: relative;
+    height: 100vh;
+    min-height: 700px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  #hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 30%, rgba(10,8,6,0.7) 80%);
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(40px);
+    animation: heroReveal 1.5s ease 3s forwards;
+  }
+  @keyframes heroReveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-eyebrow {
+    font-family: 'Raleway', sans-serif;
+    font-weight: 100;
+    font-size: 0.7rem;
+    letter-spacing: 0.8em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    display: block;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(5rem, 15vw, 12rem);
+    letter-spacing: 0.15em;
+    line-height: 0.9;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dim));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1.5rem;
+    font-weight: 900;
+  }
+
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+    color: rgba(245,239,224,0.7);
+    letter-spacing: 0.2em;
+    margin-bottom: 0.8rem;
+  }
+
+  .hero-location {
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 4rem;
+  }
+
+  .hero-ctas {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+    color: var(--dark);
+    padding: 1.1rem 3rem;
+    font-family: 'Raleway', sans-serif;
+    font-weight: 400;
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    border: none;
+    cursor: none;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    display: inline-block;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s ease;
+  }
+  .btn-primary:hover::before { left: 100%; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--cream);
+    padding: 1.1rem 3rem;
+    font-family: 'Raleway', sans-serif;
+    font-weight: 300;
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    border: 1px solid rgba(245,239,224,0.3);
+    cursor: none;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-block;
+  }
+  .btn-ghost:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    z-index: 2;
+    opacity: 0;
+    animation: heroReveal 1s ease 4s forwards;
+  }
+  .scroll-hint span {
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(0.7); }
+  }
+
+  /* SECTION COMMONS */
+  section { position: relative; }
+
+  .section-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.7em;
+    color: var(--gold);
+    text-transform: uppercase;
+    font-weight: 300;
+    display: block;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: 0.05em;
+    margin-bottom: 1.5rem;
+  }
+
+  .gold-line {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(to right, var(--gold), transparent);
+    margin-bottom: 2.5rem;
+  }
+
+  /* INTRO SECTION */
+  #intro {
+    padding: 12rem 0;
+    background: var(--dark2);
+  }
+
+  .intro-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8rem;
+    align-items: center;
+  }
+
+  .intro-text p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    line-height: 1.9;
+    color: rgba(245,239,224,0.75);
+    font-weight: 300;
+    margin-bottom: 2rem;
+  }
+
+  .intro-visual {
+    position: relative;
+  }
+
+  #intro-canvas {
+    width: 100%;
+    height: 500px;
+    border: 1px solid var(--border);
+  }
+
+  .intro-caption {
+    position: absolute;
+    bottom: -1.5rem;
+    right: 0;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  /* PHILOSOPHY */
+  #philosophy {
+    padding: 10rem 0;
+    background: var(--dark);
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .philosophy-bg-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Cinzel', serif;
+    font-size: clamp(8rem, 18vw, 18rem);
+    color: rgba(200,164,90,0.03);
+    white-space: nowrap;
+    pointer-events: none;
+    letter-spacing: 0.1em;
+    font-weight: 900;
+  }
+
+  .philosophy-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .philosophy-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.5rem, 3.5vw, 2.4rem);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--cream);
+    margin-bottom: 3rem;
+  }
+
+  .philosophy-quote em {
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  .philosophy-author {
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  /* MENU SECTION */
+  #menu {
+    padding: 10rem 0;
+    background: var(--dark3);
+  }
+
+  .menu-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 4rem;
+  }
+
+  .menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 3rem;
+  }
+
+  .menu-tabs {
+    display: flex;
+    gap: 3rem;
+    list-style: none;
+  }
+  .menu-tab {
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    font-weight: 300;
+    cursor: none;
+    opacity: 0.4;
+    transition: opacity 0.3s;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 0.5rem;
+    color: var(--cream);
+  }
+  .menu-tab.active {
+    opacity: 1;
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+  .menu-tab:hover { opacity: 0.8; }
+
+  .menu-panel { display: none; }
+  .menu-panel.active { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; }
+
+  .menu-item {
+    padding: 2.5rem 3rem;
+    border: 1px solid var(--border);
+    background: var(--dark4);
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .menu-item::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 0;
+    background: var(--gold);
+    transition: height 0.4s ease;
+  }
+  .menu-item:hover { background: rgba(34,28,20,0.9); }
+  .menu-item:hover::before { height: 100%; }
+
+  .item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.8rem;
+  }
+
+  .item-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    color: var(--cream);
+  }
+
+  .item-price {
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+  }
+
+  .item-desc {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    font-weight: 300;
+    letter-spacing: 0.03em;
+  }
+
+  .item-tag {
+    display: inline-block;
+    margin-top: 1rem;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(200,164,90,0.3);
+    padding: 0.3rem 0.8rem;
+  }
+
+  /* 3D COCKTAIL SECTION */
+  #cocktails {
+    padding: 10rem 0;
+    background: var(--dark2);
+    overflow: hidden;
+  }
+
+  .cocktails-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8rem;
+    align-items: center;
+  }
+
+  #cocktail-canvas {
+    width: 100%;
+    height: 600px;
+  }
+
+  .cocktail-list {
+    list-style: none;
+  }
+
+  .cocktail-item {
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--border);
+    cursor: none;
+    transition: all 0.3s ease;
+    display: flex;
+    gap: 2rem;
+    align-items: flex-start;
+  }
+  .cocktail-item:hover .cocktail-name { color: var(--gold); }
+
+  .cocktail-num {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    color: var(--gold-dim);
+    letter-spacing: 0.1em;
+    margin-top: 0.3rem;
+    min-width: 30px;
+  }
+
+  .cocktail-info { flex: 1; }
+
+  .cocktail-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    font-weight: 400;
+    margin-bottom: 0.4rem;
+    transition: color 0.3s;
+  }
+
+  .cocktail-desc {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .cocktail-price {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--gold);
+    min-width: 60px;
+    text-align: right;
+  }
+
+  /* AMBIANCE SECTION */
+  #ambiance {
+    padding: 10rem 0;
+    background: var(--dark);
+  }
+
+  .ambiance-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 4rem;
+  }
+
+  .ambiance-header { text-align: center; margin-bottom: 6rem; }
+
+  .ambiance-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .ambiance-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--dark4);
+    border: 1px solid var(--border);
+    aspect-ratio: 3/4;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 2.5rem;
+    transition: transform 0.4s ease;
+  }
+  .ambiance-card:first-child { grid-row: span 2; aspect-ratio: auto; }
+  .ambiance-card:hover { transform: scale(1.01); z-index: 2; }
+
+  .ambiance-card-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ambiance-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(10,8,6,0.9) 0%, rgba(10,8,6,0.3) 50%, transparent 100%);
+  }
+
+  .ambiance-card-content { position: relative; z-index: 1; }
+
+  .ambiance-card-num {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 0.8rem;
+  }
+
+  .ambiance-card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 300;
+    line-height: 1.2;
+    margin-bottom: 0.8rem;
+  }
+
+  .ambiance-card-desc {
+    font-size: 0.75rem;
+    color: rgba(245,239,224,0.6);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* CHEF SECTION */
+  #chef {
+    padding: 10rem 0;
+    background: var(--dark3);
+  }
+
+  .chef-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 4rem;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 8rem;
+    align-items: center;
+  }
+
+  .chef-visual {
+    position: relative;
+  }
+
+  #chef-canvas {
+    width: 100%;
+    height: 550px;
+  }
+
+  .chef-accent {
+    position: absolute;
+    top: -2rem;
+    left: -2rem;
+    width: 150px;
+    height: 150px;
+    border: 1px solid var(--border);
+    pointer-events: none;
+  }
+  .chef-accent2 {
+    position: absolute;
+    bottom: -2rem;
+    right: -2rem;
+    width: 100px;
+    height: 100px;
+    border: 1px solid var(--border);
+    pointer-events: none;
+  }
+
+  .chef-text {}
+  .chef-name {
+    font-family: 'Cinzel', serif;
+    font-size: 2rem;
+    font-weight: 400;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.1em;
+  }
+  .chef-title {
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+    display: block;
+  }
+
+  .chef-text p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    line-height: 1.9;
+    color: rgba(245,239,224,0.75);
+    font-weight: 300;
+    margin-bottom: 1.5rem;
+  }
+
+  .chef-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 3rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .chef-stat { text-align: center; }
+  .stat-num {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+  .stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  /* EVENTS SECTION */
+  #events {
+    padding: 10rem 0;
+    background: var(--dark2);
+  }
+
+  .events-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 4rem;
+  }
+
+  .events-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 5rem;
+  }
+
+  .event-card {
+    border: 1px solid var(--border);
+    padding: 3rem;
+    background: var(--dark4);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .event-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-5px);
+  }
+
+  .event-date {
+    font-family: 'Cinzel', serif;
+    font-size: 3rem;
+    color: rgba(200,164,90,0.15);
+    display: block;
+    line-height: 1;
+    margin-bottom: 1.5rem;
+    font-weight: 900;
+  }
+
+  .event-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin-bottom: 0.8rem;
+    color: var(--cream);
+  }
+
+  .event-desc {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    font-weight: 300;
+    margin-bottom: 2rem;
+  }
+
+  .event-time {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .event-time::before {
+    content: '';
+    width: 20px; height: 1px;
+    background: var(--gold);
+  }
+
+  /* GALLERY 3D */
+  #gallery {
+    padding: 0;
+    height: 70vh;
+    position: relative;
+    overflow: hidden;
+    background: var(--dark);
+  }
+  #gallery-canvas { width: 100%; height: 100%; }
+  .gallery-label {
+    position: absolute;
+    bottom: 4rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    text-align: center;
+    z-index: 2;
+  }
+
+  /* VISIT SECTION */
+  #visit {
+    padding: 10rem 0;
+    background: var(--dark3);
+  }
+
+  .visit-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8rem;
+    align-items: center;
+  }
+
+  .visit-info {}
+  .visit-detail {
+    padding: 2.5rem 0;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 2rem;
+    align-items: baseline;
+  }
+  .detail-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    font-weight: 300;
+  }
+  .detail-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--cream);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .visit-map {
+    position: relative;
+  }
+  #map-canvas {
+    width: 100%;
+    height: 500px;
+    border: 1px solid var(--border);
+  }
+
+  /* RESERVATION */
+  #reservation {
+    padding: 10rem 0;
+    background: var(--dark);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #res-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.3;
+  }
+
+  .reservation-inner {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin: 3rem 0;
+    text-align: left;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .form-group.full { grid-column: span 2; }
+
+  .form-group label {
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    font-weight: 300;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-bottom-color: rgba(200,164,90,0.5);
+    color: var(--cream);
+    padding: 1rem 1.2rem;
+    font-family: 'Raleway', sans-serif;
+    font-weight: 200;
+    font-size: 0.85rem;
+    outline: none;
+    cursor: none;
+    transition: border-color 0.3s;
+    -webkit-appearance: none;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--gold);
+    background: rgba(200,164,90,0.05);
+  }
+  .form-group select option { background: var(--dark3); color: var(--cream); }
+  .form-group textarea { resize: none; height: 100px; }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark2);
+    padding: 6rem 4rem 3rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .footer-grid {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 4rem;
+    margin-bottom: 5rem;
+  }
+
+  .footer-brand .logo {
+    font-family: 'Cinzel', serif;
+    font-size: 2rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 1.5rem;
+    font-weight: 400;
+  }
+  .footer-brand p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.8;
+    font-weight: 300;
+    max-width: 280px;
+  }
+
+  .footer-col h4 {
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1.8rem;
+    font-family: 'Raleway', sans-serif;
+    font-weight: 400;
+  }
+
+  .footer-col ul { list-style: none; }
+  .footer-col ul li {
+    margin-bottom: 0.8rem;
+  }
+  .footer-col ul li a {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    transition: color 0.3s;
+  }
+  .footer-col ul li a:hover { color: var(--cream); }
+
+  .footer-social {
+    display: flex;
+    gap: 1.2rem;
+    margin-top: 2rem;
+  }
+  .social-link {
+    width: 38px; height: 38px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.65rem;
+    letter-spacing: 0.05em;
+    transition: all 0.3s;
+  }
+  .social-link:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(200,164,90,0.08);
+  }
+
+  .footer-bottom {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-bottom p {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    font-weight: 300;
+  }
+
+  /* SCROLL ANIMATIONS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(50px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-left {
+    opacity: 0;
+    transform: translateX(-50px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal-left.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .reveal-right {
+    opacity: 0;
+    transform: translateX(50px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal-right.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* PARTICLES CANVAS behind hero */
+  #particle-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* NOTIFICATION */
+  .toast {
+    position: fixed;
+    bottom: 3rem;
+    right: 3rem;
+    background: var(--dark4);
+    border: 1px solid var(--gold);
+    padding: 1.5rem 2rem;
+    color: var(--cream);
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    font-weight: 300;
+    z-index: 9999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.4s ease;
+  }
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  .toast .toast-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+    font-weight: 400;
+  }
+
+  /* MOBILE */
+  @media (max-width: 900px) {
+    nav { padding: 1.5rem 2rem; }
+    .nav-links { display: none; }
+    .intro-inner, .cocktails-inner, .chef-inner, .visit-inner { grid-template-columns: 1fr; gap: 4rem; }
+    .ambiance-grid { grid-template-columns: 1fr; }
+    .ambiance-card:first-child { grid-row: auto; }
+    .events-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.full { grid-column: auto; }
+    .menu-panel.active { grid-template-columns: 1fr; }
+    .menu-header { flex-direction: column; gap: 2rem; }
+    .chef-stats { grid-template-columns: repeat(3, 1fr); }
+    section { padding: 6rem 0; }
+    .hero-title { font-size: clamp(4rem, 20vw, 8rem); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">
+  <div class="toast-title">Reservation Received</div>
+  <div>We will confirm your table shortly.</div>
+</div>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="loader-logo">SAMSARA</div>
+  <div class="loader-sub">Tbilisi · Georgia</div>
+  <div class="loader-bar-wrap">
+    <div class="loader-bar" id="loader-bar"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">SAMSARA</a>
+  <ul class="nav-links">
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#cocktails">Bar</a></li>
+    <li><a href="#chef">Chef</a></li>
+    <li><a href="#events">Events</a></li>
+    <li><a href="#visit">Visit</a></li>
+  </ul>
+  <a href="#reservation" class="nav-reserve">Reserve a Table</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="particle-canvas"></canvas>
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <span class="hero-eyebrow">Cafe · Bar · Restaurant</span>
+    <h1 class="hero-title">SAMSARA</h1>
+    <p class="hero-subtitle">Where every moment becomes a journey</p>
+    <p class="hero-location">Tbilisi, Georgia</p>
+    <div class="hero-ctas">
+      <a href="#menu" class="btn-primary">Explore Menu</a>
+      <a href="#reservation" class="btn-ghost">Reserve Now</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section id="intro">
+  <div class="intro-inner">
+    <div class="intro-text reveal-left">
+      <span class="section-label">Our Story</span>
+      <h2 class="section-title">A Sanctuary<br><em style="font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold)">of Flavors</em></h2>
+      <div class="gold-line"></div>
+      <p>Nestled in the heart of Tbilisi, Samsara is more than a restaurant — it is a philosophy. Named after the eternal cycle of existence, we believe that great food, fine wine, and intimate atmosphere create a timeless loop of pleasure.</p>
+      <p>Our kitchen fuses the ancient traditions of Georgian cuisine with contemporary culinary artistry. Every dish tells a story of the Caucasus — its mountains, its valleys, its centuries of hospitality.</p>
+      <p>From morning coffee rituals to late-night cocktails under candlelight, Samsara holds space for every chapter of your day.</p>
+      <a href="#menu" class="btn-ghost" style="margin-top:1rem;display:inline-block">Discover the Menu</a>
+    </div>
+    <div class="intro-visual reveal-right">
+      <canvas id="intro-canvas"></canvas>
+      <span class="intro-caption">EST. 2019 — TBILISI</span>
+    </div>
+  </div>
+</section>
+
+<!-- PHILOSOPHY -->
+<section id="philosophy">
+  <div class="philosophy-bg-text">SAMSARA</div>
+  <div class="philosophy-inner reveal">
+    <span class="section-label">Our Philosophy</span>
+    <blockquote class="philosophy-quote">
+      "Food is the thread that weaves us into the <em>fabric of place</em>. At Samsara, we don't just cook — we invoke the spirit of Georgia, one plate at a time."
+    </blockquote>
+    <div class="gold-line" style="margin: 0 auto 2rem;"></div>
+    <span class="philosophy-author">— Head Chef, Nino Kvaratskhelia</span>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="menu-inner">
+    <div class="menu-header reveal">
+      <div>
+        <span class="section-label">Culinary Journey</span>
+        <h2 class="section-title">The Menu</h2>
+      </div>
+      <ul class="menu-tabs">
+        <li class="menu-tab active" data-tab="starters">Starters</li>
+        <li class="menu-tab" data-tab="mains">Mains</li>
+        <li class="menu-tab" data-tab="desserts">Desserts</li>
+        <li class="menu-tab" data-tab="wines">Wines</li>
+      </ul>
+    </div>
+
+    <!-- STARTERS -->
+    <div class="menu-panel active" id="tab-starters">
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Badrijani Nigvzit</span>
+          <span class="item-price">18 ₾</span>
+        </div>
+        <p class="item-desc">Tender fried aubergine rolls filled with spiced walnut paste, pomegranate seeds and fresh herbs. A Georgian classic elevated with cold-pressed walnut oil.</p>
+        <span class="item-tag">Signature</span>
+      </div>
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Pkhali Trio</span>
+          <span class="item-price">22 ₾</span>
+        </div>
+        <p class="item-desc">Three traditional vegetable and walnut preparations: spinach, beetroot & green bean, each hand-rolled and adorned with pomegranate jewels.</p>
+        <span class="item-tag">Vegetarian</span>
+      </div>
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Lobiani Flatbread</span>
+          <span class="item-price">16 ₾</span>
+        </div>
+        <p class="item-desc">Stone-baked Georgian flatbread stuffed with spiced kidney beans and fragrant fenugreek, served with house-churned butter.</p>
+        <span class="item-tag">Freshly Baked</span>
+      </div>
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Samsara Burrata</span>
+          <span class="item-price">28 ₾</span>
+        </div>
+        <p class="item-desc">Imported Italian burrata on a bed of roasted heirloom tomatoes, Adjarian herbs, aged wine vinegar and truffle-infused olive oil.</p>
+        <span class="item-tag">Chef's Pick</span>
+      </div>
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Cold-Smoked Trout</span>
+          <span class="item-price">32 ₾</span>
+        </div>
+        <p class="item-desc">Mountain trout from the Mtkvari River, cold-smoked in-house over cherrywood, served with crème fraîche, dill oil and blinis.</p>
+        <span class="item-tag">House-Smoked</span>
+      </div>
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Ajapsandali Crostini</span>
+          <span class="item-price">20 ₾</span>
+        </div>
+        <p class="item-desc">Slow-simmered Georgian ratatouille of tomato, aubergine and pepper on toasted sourdough with shaved pecorino and fresh basil.</p>
+        <span class="item-tag">Seasonal</span>
+      </div>
+    </div>
+
+    <!-- MAINS -->
+    <div class="menu-panel" id="tab-mains">
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Mtsvadi on Grapevine</span>
+          <span class="item-price">68 ₾</span>
+        </div>
+        <p class="item-desc">Prime Georgian beef skewered and grilled over live grapevine embers. Served with tkemali plum sauce, fresh tkalpakhs and pickled vegetables.</p>
+        <span class="item-tag">Signature · Grill</span>
+      </div>
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Chikhirtma Lamb</span>
+          <span class="item-price">72 ₾</span>
+        </div>
+        <p class="item-desc">Slow-braised Kakheti lamb in a rich egg-yolk and coriander broth, with turmeric-roasted vegetables and lavash croutons.</p>
+        <span class="item-tag">Slow-Cooked</span>
+      </div>
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Black Sea Dorade</span>
+          <span class="item-price">65 ₾</span>
+        </div>
+        <p class="item-desc">Pan-seared whole dorade with charmoula butter, saffron-braised fennel and preserved lemon, finished with Georgian green ajika.</p>
+        <span class="item-tag">Catch of the Day</span>
+      </div>
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Ostri Beef Brisket</span>
+          <span class="item-price">78 ₾</span>
+        </div>
+        <p class="item-desc">72-hour braised brisket in tomato-walnut ostri sauce, set atop sautéed polenta with crispy shallots and fresh herbs.</p>
+        <span class="item-tag">48hr Preparation</span>
+      </div>
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Chanakhi Pot</span>
+          <span class="item-price">55 ₾</span>
+        </div>
+        <p class="item-desc">Traditional clay pot with lamb, potato, aubergine, tomato and herbs — sealed and oven-baked for four hours. Brought to the table sealed.</p>
+        <span class="item-tag">4hr Baked</span>
+      </div>
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Walnut Roasted Cauliflower</span>
+          <span class="item-price">42 ₾</span>
+        </div>
+        <p class="item-desc">Whole roasted cauliflower in satsivi walnut sauce, pomegranate glaze, herb oil and toasted sunflower seeds. A showstopper for vegetarians.</p>
+        <span class="item-tag">Vegetarian</span>
+      </div>
+    </div>
+
+    <!-- DESSERTS -->
+    <div class="menu-panel" id="tab-desserts">
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Churchkhela Parfait</span>
+          <span class="item-price">24 ₾</span>
+        </div>
+        <p class="item-desc">Walnut churchkhela crumbled over creamy Georgian Matsoni parfait, drizzled with wildflower honey and golden raisins.</p>
+        <span class="item-tag">House Specialty</span>
+      </div>
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Almond Tarte</span>
+          <span class="item-price">20 ₾</span>
+        </div>
+        <p class="item-desc">Buttery frangipane tart with seasonal stone fruit, rose water custard and a dusting of saffron powder. Served warm.</p>
+        <span class="item-tag">Seasonal</span>
+      </div>
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Tklapi Sorbet</span>
+          <span class="item-price">16 ₾</span>
+        </div>
+        <p class="item-desc">House-churned sorbet of dried Georgian fruit leather (tklapi), served with fresh mint and sparkling rosé granita.</p>
+        <span class="item-tag">Dairy-Free</span>
+      </div>
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Dark Chocolate Fondant</span>
+          <span class="item-price">22 ₾</span>
+        </div>
+        <p class="item-desc">72% Georgian cacao fondant with a liquid heart of walnut liqueur, candied walnuts, vanilla mascarpone and sea salt flakes.</p>
+        <span class="item-tag">Chef's Favourite</span>
+      </div>
+    </div>
+
+    <!-- WINES -->
+    <div class="menu-panel" id="tab-wines">
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Rkatsiteli Qvevri 2021</span>
+          <span class="item-price">85 ₾</span>
+        </div>
+        <p class="item-desc">Amber wine from Kakheti, aged 6 months in qvevri clay vessels. Complex tannins of apricot and dried herb. Pheasant's Tears estate.</p>
+        <span class="item-tag">Orange Wine · Kakheti</span>
+      </div>
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Saperavi Reserve 2019</span>
+          <span class="item-price">110 ₾</span>
+        </div>
+        <p class="item-desc">Deep ruby Saperavi from Telavi. Dark cherry, blackcurrant and tobacco notes with a long velvety finish. Awarded 92 points.</p>
+        <span class="item-tag">Red · Award-Winning</span>
+      </div>
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Chinuri Pétillant 2022</span>
+          <span class="item-price">75 ₾</span>
+        </div>
+        <p class="item-desc">Natural pétillant-naturel from Kartli. Crisp, lively bubbles with green apple, citrus blossom and light mineral character.</p>
+        <span class="item-tag">Sparkling · Natural</span>
+      </div>
+      <div class="menu-item reveal">
+        <div class="item-header">
+          <span class="item-name">Tsinandali White 2022</span>
+          <span class="item-price">65 ₾</span>
+        </div>
+        <p class="item-desc">A classic Kakheti white blend of Rkatsiteli and Mtsvane. Notes of peach, white flower and honeydew with a clean, refreshing acidity.</p>
+        <span class="item-tag">White · Classic</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COCKTAILS -->
+<section id="cocktails">
+  <div class="cocktails-inner">
+    <div class="reveal-left">
+      <canvas id="cocktail-canvas"></canvas>
+    </div>
+    <div class="reveal-right">
+      <span class="section-label">The Bar</span>
+      <h2 class="section-title">Craft<br>Cocktails</h2>
+      <div class="gold-line"></div>
+      <ul class="cocktail-list">
+        <li class="cocktail-item">
+          <span class="cocktail-num">01</span>
+          <div class="cocktail-info">
+            <div class="cocktail-name">Tbilisi Twilight</div>
+            <div class="cocktail-desc">Chacha, elderflower liqueur, fresh tarragon, honey syrup, lime &amp; soda</div>
+          </div>
+          <span class="cocktail-price">22 ₾</span>
+        </li>
+        <li class="cocktail-item">
+          <span class="cocktail-num">02</span>
+          <div class="cocktail-info">
+            <div class="cocktail-name">Samsara Sour</div>
+            <div class="cocktail-desc">Georgian brandy, pomegranate, egg white, cardamom bitters, rose water</div>
+          </div>
+          <span class="cocktail-price">24 ₾</span>
+        </li>
+        <li class="cocktail-item">
+          <span class="cocktail-num">03</span>
+          <div class="cocktail-info">
+            <div class="cocktail-name">Old Vine Negroni</div>
+            <div class="cocktail-desc">Gin, Saperavi vermouth, walnut amaro, orange peel, toasted oak ice</div>
+          </div>
+          <span class="cocktail-price">26 ₾</span>
+        </li>
+        <li class="cocktail-item">
+          <span class="cocktail-num">04</span>
+          <div class="cocktail-info">
+            <div class="cocktail-name">Kakheti Gold Rush</div>
+            <div class="cocktail-desc">Bourbon, Rkatsiteli honey, lemon, fresh ginger, smoked salt rim</div>
+          </div>
+          <span class="cocktail-price">25 ₾</span>
+        </li>
+        <li class="cocktail-item">
+          <span class="cocktail-num">05</span>
+          <div class="cocktail-info">
+            <div class="cocktail-name">Garden of Cycles</div>
+            <div class="cocktail-desc">Vodka, cucumber, basil, green ajika syrup, tonic water, fennel frond</div>
+          </div>
+          <span class="cocktail-price">20 ₾</span>
+        </li>
+        <li class="cocktail-item">
+          <span class="cocktail-num">06</span>
+          <div class="cocktail-info">
+            <div class="cocktail-name">The Crimson Ceremony</div>
+            <div class="cocktail-desc">Mezcal, Saperavi reduction, beet, chocolate mole bitters, rosemary smoke</div>
+          </div>
+          <span class="cocktail-price">28 ₾</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- AMBIANCE -->
+<section id="ambiance">
+  <div class="ambiance-inner">
+    <div class="ambiance-header reveal">
+      <span class="section-label">The Space</span>
+      <h2 class="section-title">Atmosphere &<br>Ambiance</h2>
+    </div>
+    <div class="ambiance-grid">
+      <div class="ambiance-card">
+        <canvas class="ambiance-card-canvas" id="amb-canvas-1"></canvas>
+        <div class="ambiance-card-overlay"></div>
+        <div class="ambiance-card-content">
+          <span class="ambiance-card-num">01</span>
+          <h3 class="ambiance-card-title">The Main<br>Dining Hall</h3>
+          <p class="ambiance-card-desc">Soaring ceilings, candlelight and Georgian stone walls create an intimate yet grand space for 80 guests.</p>
+        </div>
+      </div>
+      <div class="ambiance-card">
+        <canvas class="ambiance-card-canvas" id="amb-canvas-2"></canvas>
+        <div class="ambiance-card-overlay"></div>
+        <div class="ambiance-card-content">
+          <span class="ambiance-card-num">02</span>
+          <h3 class="ambiance-card-title">The Wine<br>Cellar Bar</h3>
+          <p class="ambiance-card-desc">An underground sanctuary of 400+ labels, qvevri-lined walls and intimate tasting tables.</p>
+        </div>
+      </div>
+      <div class="ambiance-card">
+        <canvas class="ambiance-card-canvas" id="amb-canvas-3"></canvas>
+        <div class="ambiance-card-overlay"></div>
+        <div class="ambiance-card-content">
+          <span class="ambiance-card-num">03</span>
+          <h3 class="ambiance-card-title">The Garden<br>Terrace</h3>
+          <p class="ambiance-card-desc">An open-air terrace with old Tbilisi rooftop views, jasmine-draped walls and summer evenings.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHEF -->
+<section id="chef">
+  <div class="chef-inner">
+    <div class="chef-visual reveal-left">
+      <div class="chef-accent"></div>
+      <canvas id="chef-canvas"></canvas>
+      <div class="chef-accent2"></div>
+    </div>
+    <div class="chef-text reveal-right">
+      <span class="section-label">Behind the Pass</span>
+      <h2 class="section-title" style="margin-bottom:0.5rem">Meet Our<br><em style="font-family:'Cormorant Garamond',serif;color:var(--gold);font-style:italic">Chef</em></h2>
+      <p class="chef-name">Nino Kvaratskhelia</p>
+      <span class="chef-title">Executive Chef & Culinary Director</span>
+      <p>Born in Kakheti and trained at Le Cordon Bleu Paris, Nino returned to Georgia with a singular mission: to honor her grandmother's recipes while rewriting the language of Georgian fine dining.</p>
+      <p>Her philosophy is rooted in the land — she works directly with farmers in the Alazani Valley, selects qvevri wines personally, and changes 30% of the menu with every season.</p>
+      <p>Under her leadership, Samsara has been listed in the <em>World's Best 1000 Restaurants</em> and awarded the prestigious Golden Spit of the Caucasus culinary award.</p>
+      <div class="chef-stats">
+        <div class="chef-stat">
+          <span class="stat-num">12+</span>
+          <span class="stat-label">Years Experience</span>
+        </div>
+        <div class="chef-stat">
+          <span class="stat-num">4</span>
+          <span class="stat-label">Culinary Awards</span>
+        </div>
+        <div class="chef-stat">
+          <span class="stat-num">28</span>
+          <span class="stat-label">Menu Creations</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTS -->
+<section id="events">
+  <div class="events-inner">
+    <div class="reveal">
+      <span class="section-label">Calendar</span>
+      <h2 class="section-title">Upcoming Events</h2>
+      <div class="gold-line"></div>
+    </div>
+    <div class="events-grid">
+      <div class="event-card reveal">
+        <span class="event-date">28</span>
+        <h3 class="event-title">Jazz & Georgian Wine Night</h3>
+        <p class="event-desc">An intimate evening of live jazz from the Tbilisi Quartet paired with a curated flight of five amber and red wines from Kakheti. Limited seating.</p>
+        <span class="event-time">Friday · 8:00 PM – 12:00 AM</span>
+      </div>
+      <div class="event-card reveal">
+        <span class="event-date">03</span>
+        <h3 class="event-title">Chef's Table Dinner</h3>
+        <p class="event-desc">12-course tasting menu in the kitchen with Chef Nino. An immersive journey through the seasons of Georgia. 8 seats only. Advance booking essential.</p>
+        <span class="event-time">Saturday · 7:30 PM – 11:30 PM</span>
+      </div>
+      <div class="event-card reveal">
+        <span class="event-date">10</span>
+        <h3 class="event-title">Qvevri Masterclass</h3>
+        <p class="event-desc">Explore the 8,000-year-old tradition of qvevri winemaking. Guided tasting of 6 natural wines with our head sommelier Davit Beridze.</p>
+        <span class="event-time">Sunday · 4:00 PM – 7:00 PM</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3D GALLERY -->
+<section id="gallery">
+  <canvas id="gallery-canvas"></canvas>
+  <div class="gallery-label">Drag to explore · Samsara Gallery</div>
+</section>
+
+<!-- VISIT -->
+<section id="visit">
+  <div class="visit-inner">
+    <div class="reveal-left">
+      <span class="section-label">Find Us</span>
+      <h2 class="section-title">Visit<br>Samsara</h2>
+      <div class="gold-line"></div>
+      <div class="visit-detail">
+        <span class="detail-label">Address</span>
+        <span class="detail-value">14 Chardin Street<br>Tbilisi 0105, Georgia</span>
+      </div>
+      <div class="visit-detail">
+        <span class="detail-label">Hours</span>
+        <span class="detail-value">Monday – Thursday: 12:00 – 00:00<br>Friday – Saturday: 12:00 – 02:00<br>Sunday: 11:00 – 23:00</span>
+      </div>
+      <div class="visit-detail">
+        <span class="detail-label">Contact</span>
+        <span class="detail-value">+995 32 227 14 00<br>hello@samsara-tbilisi.ge</span>
+      </div>
+      <div class="visit-detail">
+        <span class="detail-label">Parking</span>
+        <span class="detail-value">Valet available · Rooftop parking 200m</span>
+      </div>
+    </div>
+    <div class="reveal-right">
+      <canvas id="map-canvas"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- RESERVATION -->
+<section id="reservation">
+  <canvas id="res-canvas"></canvas>
+  <div class="reservation-inner reveal">
+    <span class="section-label">Book Your Table</span>
+    <h2 class="section-title">Make a<br>Reservation</h2>
+    <div class="gold-line" style="margin:0 auto 1rem;"></div>
+    <p style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:rgba(245,239,224,0.6);line-height:1.7;">For special events or large parties of 8+, please contact us directly. We look forward to welcoming you.</p>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>First Name</label>
+        <input type="text" id="fname" placeholder="Giorgi">
+      </div>
+      <div class="form-group">
+        <label>Last Name</label>
+        <input type="text" id="lname" placeholder="Kvaratskhelia">
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="rdate">
+      </div>
+      <div class="form-group">
+        <label>Time</label>
+        <select id="rtime">
+          <option>12:00 PM</option>
+          <option>1:00 PM</option>
+          <option>2:00 PM</option>
+          <option>7:00 PM</option>
+          <option>7:30 PM</option>
+          <option>8:00 PM</option>
+          <option>8:30 PM</option>
+          <option>9:00 PM</option>
+          <option>9:30 PM</option>
+          <option>10:00 PM</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Guests</label>
+        <select id="rguests">
+          <option>1 Guest</option>
+          <option>2 Guests</option>
+          <option>3 Guests</option>
+          <option>4 Guests</option>
+          <option>5 Guests</option>
+          <option>6 Guests</option>
+          <option>7 Guests</option>
+          <option>8+ Guests</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="tel" id="rphone" placeholder="+995 5XX XXX XXX">
+      </div>
+      <div class="form-group full">
+        <label>Special Requests</label>
+        <textarea id="rnotes" placeholder="Dietary requirements, special occasions, seating preferences..."></textarea>
+      </div>
+    </div>
+    <button class="btn-primary" id="reserve-btn" style="cursor:none;border:none;font-size:0.72rem;width:100%;padding:1.3rem;">Confirm Reservation</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="logo">SAMSARA</span>
+      <p>A cafe, bar and restaurant in the heart of Tbilisi — where Georgian soul meets contemporary craft. Every dish, every glass, every moment is a small revolution.</p>
+      <div class="footer-social">
+        <a href="#" class="social-link">IG</a>
+        <a href="#" class="social-link">FB</a>
+        <a href="#" class="social-link">TG</a>
+        <a href="#" class="social-link">TT</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="#menu">Our Menu</a></li>
+        <li><a href="#cocktails">The Bar</a></li>
+        <li><a href="#chef">Our Chef</a></li>
+        <li><a href="#events">Events</a></li>
+        <li><a href="#ambiance">The Space</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#reservation">Reservations</a></li>
+        <li><a href="#">Private Dining</a></li>
+        <li><a href="#">Catering</a></li>
+        <li><a href="#">Wine Club</a></li>
+        <li><a href="#">Gift Cards</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="#">14 Chardin St, Tbilisi</a></li>
+        <li><a href="#">+995 32 227 14 00</a></li>
+        <li><a href="#">hello@samsara-tbilisi.ge</a></li>
+        <li><a href="#">Mon–Thu 12–00:00</a></li>
+        <li><a href="#">Fri–Sat 12–02:00</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Samsara Tbilisi. All rights reserved.</p>
+    <p>14 Chardin Street · Tbilisi · Georgia</p>
+    <p>Designed with passion in Tbilisi</p>
+  </div>
+</footer>
+
+<script>
+/* =============================================
+   CURSOR
+============================================= */
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  cursor.style.left = mouseX + 'px';
+  cursor.style.top = mouseY + 'px';
+});
+
+function animateCursor() {
+  ringX += (mouseX - ringX) * 0.12;
+  ringY += (mouseY - ringY) * 0.12;
+  cursorRing.style.left = ringX + 'px';
+  cursorRing.style.top = ringY + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+document.querySelectorAll('a, button, .menu-tab, .cocktail-item').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+    cursorRing.style.transform = 'translate(-50%,-50%) scale(1.5)';
+    cursorRing.style.borderColor = 'rgba(200,164,90,0.9)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+    cursorRing.style.transform = 'translate(-50%,-50%) scale(1)';
+    cursorRing.style.borderColor = 'rgba(200,164,90,0.6)';
+  });
+});
+
+/* =============================================
+   LOADER
+============================================= */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 3000);
+});
+
+/* =============================================
+   NAVBAR SCROLL
+============================================= */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 80);
+});
+
+/* =============================================
+   SCROLL REVEAL
+============================================= */
+const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+/* =============================================
+   MENU TABS
+============================================= */
+document.querySelectorAll('.menu-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+/* =============================================
+   RESERVATION TOAST
+============================================= */
+document.getElementById('reserve-btn').addEventListener('click', () => {
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 4500);
+});
+
+/* =============================================
+   THREE.JS — HERO CANVAS (Floating Orbs)
+============================================= */
+(function initHero() {
+  const canvas = document.getElementById('hero-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
+  camera.position.set(0, 0, 8);
+
+  // Lights
+  const amb = new THREE.AmbientLight(0xffffff, 0.2);
+  scene.add(amb);
+  const point1 = new THREE.PointLight(0xc8a45a, 3, 20);
+  point1.position.set(3, 3, 3);
+  scene.add(point1);
+  const point2 = new THREE.PointLight(0x8b1a1a, 2, 15);
+  point2.position.set(-4, -2, 2);
+  scene.add(point2);
+  const point3 = new THREE.PointLight(0x3a2a10, 2, 20);
+  point3.position.set(0, -5, -2);
+  scene.add(point3);
+
+  // Main sphere
+  const sphereGeo = new THREE.SphereGeometry(2.5, 64, 64);
+  const sphereMat = new THREE.MeshStandardMaterial({
+    color: 0x1a1208,
+    metalness: 0.9,
+    roughness: 0.15,
+    envMapIntensity: 1.5,
+  });
+  const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+  scene.add(sphere);
+
+  // Ring 1
+  const ring1Geo = new THREE.TorusGeometry(3.5, 0.04, 16, 200);
+  const ringMat = new THREE.MeshStandardMaterial({
+    color: 0xc8a45a,
+    metalness: 1,
+    roughness: 0.1,
+    emissive: 0xc8a45a,
+    emissiveIntensity: 0.3,
+  });
+  const ring1 = new THREE.Mesh(ring1Geo, ringMat);
+  ring1.rotation.x = Math.PI * 0.35;
+  ring1.rotation.y = Math.PI * 0.1;
+  scene.add(ring1);
+
+  // Ring 2
+  const ring2Geo = new THREE.TorusGeometry(4.2, 0.025, 16, 200);
+  const ring2Mat = new THREE.MeshStandardMaterial({
+    color: 0x8a6e35,
+    metalness: 1,
+    roughness: 0.2,
+    emissive: 0x8a6e35,
+    emissiveIntensity: 0.2,
+  });
+  const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
+  ring2.rotation.x = Math.PI * 0.55;
+  ring2.rotation.z = Math.PI * 0.2;
+  scene.add(ring2);
+
+  // Floating particles
+  const particleGeo = new THREE.BufferGeometry();
+  const positions = [];
+  const N = 500;
+  for (let i = 0; i < N; i++) {
+    const r = 5 + Math.random() * 6;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    positions.push(r * Math.sin(phi) * Math.cos(theta), r * Math.sin(phi) * Math.sin(theta), r * Math.cos(phi));
+  }
+  particleGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  const particleMat = new THREE.PointsMaterial({
+    color: 0xc8a45a,
+    size: 0.04,
+    transparent: true,
+    opacity: 0.7,
+  });
+  const particles = new THREE.Points(particleGeo, particleMat);
+  scene.add(particles);
+
+  let mouseRX = 0, mouseRY = 0;
+  document.addEventListener('mousemove', e => {
+    mouseRX = (e.clientY / window.innerHeight - 0.5) * 0.4;
+    mouseRY = (e.clientX / window.innerWidth - 0.5) * 0.4;
+  });
+
+  function tick(t) {
+    requestAnimationFrame(tick);
+    const time = t * 0.001;
+    sphere.rotation.y = time * 0.2;
+    sphere.rotation.x = Math.sin(time * 0.3) * 0.1;
+    ring1.rotation.z = time * 0.3;
+    ring2.rotation.y = -time * 0.2;
+    particles.rotation.y = time * 0.05;
+    point1.position.x = Math.sin(time * 0.7) * 5;
+    point1.position.y = Math.cos(time * 0.5) * 3;
+    scene.rotation.x += (mouseRX - scene.rotation.x) * 0.05;
+    scene.rotation.y += (mouseRY - scene.rotation.y) * 0.05;
+    renderer.render(scene, camera);
+  }
+  tick(0);
+
+  window.addEventListener('resize', () => {
+    camera.aspect = canvas.clientWidth / canvas.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+  });
+})();
+
+/* =============================================
+   PARTICLE CANVAS (Background stars hero)
+============================================= */
+(function initParticles() {
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+  const pts = [];
+
+  function resize() {
+    W = canvas.width = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for (let i = 0; i < 120; i++) {
+    pts.push({
+      x: Math.random() * 2000,
+      y: Math.random() * 1000,
+      r: Math.random() * 1.5 + 0.3,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      alpha: Math.random() * 0.6 + 0.1,
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    pts.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0) p.x = W;
+      if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H;
+      if (p.y > H) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(200,164,90,${p.alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* =============================================
+   THREE.JS — INTRO CANVAS (Wine Bottle)
+============================================= */
+(function initIntro() {
+  const canvas = document.getElementById('intro-canvas');
+  if (!canvas) return;
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+  camera.position.set(0, 0.5, 6);
+
+  const ambLight = new THREE.AmbientLight(0xffffff, 0.3);
+  scene.add(ambLight);
+  const key = new THREE.DirectionalLight(0xffd89b, 2);
+  key.position.set(3, 5, 4);
+  scene.add(key);
+  const fill = new THREE.PointLight(0xc8a45a, 1.5, 15);
+  fill.position.set(-3, 0, 3);
+  scene.add(fill);
+  const rim = new THREE.PointLight(0xff6633, 1, 10);
+  rim.position.set(0, -4, -3);
+  scene.add(rim);
+
+  const bottleGroup = new THREE.Group();
+  scene.add(bottleGroup);
+
+  // Bottle body
+  const bodyGeo = new THREE.CylinderGeometry(0.5, 0.52, 2.8, 32);
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: 0x1a0f05,
+    metalness: 0.1,
+    roughness: 0.05,
+    transparent: true,
+    opacity: 0.92,
+  });
+  const body = new THREE.Mesh(bodyGeo, bodyMat);
+  body.position.y = 0;
+  bottleGroup.add(body);
+
+  // Bottle shoulder (frustum)
+  const shoulderGeo = new THREE.CylinderGeometry(0.22, 0.5, 0.8, 32);
+  const shoulder = new THREE.Mesh(shoulderGeo, bodyMat);
+  shoulder.position.y = 1.8;
+  bottleGroup.add(shoulder);
+
+  // Bottle neck
+  const neckGeo = new THREE.CylinderGeometry(0.18, 0.22, 0.8, 32);
+  const neck = new THREE.Mesh(neckGeo, bodyMat);
+  neck.position.y = 2.6;
+  bottleGroup.add(neck);
+
+  // Cork
+  const corkGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.3, 16);
+  const corkMat = new THREE.MeshStandardMaterial({ color: 0xd4a96a, roughness: 0.9, metalness: 0 });
+  const cork = new THREE.Mesh(corkGeo, corkMat);
+  cork.position.y = 3.15;
+  bottleGroup.add(cork);
+
+  // Label
+  const labelGeo = new THREE.CylinderGeometry(0.52, 0.52, 1.2, 32, 1, true, -Math.PI * 0.5, Math.PI);
+  const labelMat = new THREE.MeshStandardMaterial({
+    color: 0xf5efe0,
+    roughness: 0.8,
+    metalness: 0,
+    side: THREE.FrontSide,
+  });
+  const label = new THREE.Mesh(labelGeo, labelMat);
+  label.position.y = 0.1;
+  bottleGroup.add(label);
+
+  // Gold band
+  const bandGeo = new THREE.CylinderGeometry(0.55, 0.55, 0.06, 32);
+  const bandMat = new THREE.MeshStandardMaterial({ color: 0xc8a45a, metalness: 1, roughness: 0.1 });
+  [-0.6, 0.8].forEach(y => {
+    const band = new THREE.Mesh(bandGeo, bandMat);
+    band.position.y = y;
+    bottleGroup.add(band);
+  });
+
+  // Liquid inside (slightly smaller radius)
+  const liquidGeo = new THREE.CylinderGeometry(0.46, 0.48, 2.1, 32);
+  const liquidMat = new THREE.MeshStandardMaterial({
+    color: 0x6b0f1a,
+    transparent: true,
+    opacity: 0.7,
+    roughness: 0.0,
+    metalness: 0.1,
+  });
+  const liquid = new THREE.Mesh(liquidGeo, liquidMat);
+  liquid.position.y = -0.2;
+  bottleGroup.add(liquid);
+
+  bottleGroup.position.y = -1;
+  bottleGroup.rotation.x = 0.05;
+
+  function tick(t) {
+    requestAnimationFrame(tick);
+    bottleGroup.rotation.y = t * 0.0006;
+    bottleGroup.position.y = -1 + Math.sin(t * 0.001) * 0.1;
+    renderer.render(scene, camera);
+  }
+  tick(0);
+})();
+
+/* =============================================
+   THREE.JS — COCKTAIL CANVAS (Glass)
+============================================= */
+(function initCocktail() {
+  const canvas = document.getElementById('cocktail-canvas');
+  if (!canvas) return;
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+  camera.position.set(0, 0.5, 7);
+
+  const amb = new THREE.AmbientLight(0xffffff, 0.25);
+  scene.add(amb);
+  const spot = new THREE.SpotLight(0xffd89b, 3, 20, Math.PI / 5, 0.3);
+  spot.position.set(3, 8, 5);
+  scene.add(spot);
+  const blue = new THREE.PointLight(0x4488ff, 1, 10);
+  blue.position.set(-3, -2, 3);
+  scene.add(blue);
+  const gold = new THREE.PointLight(0xc8a45a, 2, 15);
+  gold.position.set(0, 3, 4);
+  scene.add(gold);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  // Martini glass shape using lathe
+  const points = [];
+  // Rim wide
+  for (let i = 0; i <= 20; i++) {
+    const t = i / 20;
+    points.push(new THREE.Vector2(1.4 * t, -1.5 + t * 1.5));
+  }
+  // Connect to stem top
+  points.push(new THREE.Vector2(0.07, 0.03));
+  // Stem
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10;
+    points.push(new THREE.Vector2(0.06, -0.3 - t * 1.4));
+  }
+  // Base
+  for (let i = 0; i <= 16; i++) {
+    const t = i / 16;
+    points.push(new THREE.Vector2(t * 0.9, -1.7));
+  }
+
+  const glassMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.18,
+    roughness: 0.0,
+    metalness: 0.05,
+    side: THREE.DoubleSide,
+  });
+  const glassGeo = new THREE.LatheGeometry(points, 64);
+  const glassMesh = new THREE.Mesh(glassGeo, glassMat);
+  group.add(glassMesh);
+
+  // Liquid fill
+  const liquidPts = [];
+  for (let i = 0; i <= 20; i++) {
+    const t = i / 20;
+    liquidPts.push(new THREE.Vector2(1.32 * t * 0.95, -1.5 + t * 1.5));
+  }
+  liquidPts.push(new THREE.Vector2(0.05, 0.0));
+  liquidPts.push(new THREE.Vector2(0.05, -0.5));
+
+  const liquidGeo = new THREE.LatheGeometry(liquidPts, 64);
+  const liquidColors = [0x8b1a1a, 0xd4a017, 0x2d6a4f, 0x1a3a5e, 0xc8a45a, 0x6b2fa0];
+  let currentColor = 0;
+  const liquidMat = new THREE.MeshStandardMaterial({
+    color: liquidColors[0],
+    transparent: true,
+    opacity: 0.75,
+    roughness: 0.0,
+    metalness: 0.2,
+  });
+  const liquidMesh = new THREE.Mesh(liquidGeo, liquidMat);
+  group.add(liquidMesh);
+
+  // Garnish (orange slice - torus)
+  const garnishGeo = new THREE.TorusGeometry(0.25, 0.07, 8, 24);
+  const garnishMat = new THREE.MeshStandardMaterial({ color: 0xff8c00, metalness: 0.2, roughness: 0.7 });
+  const garnish = new THREE.Mesh(garnishGeo, garnishMat);
+  garnish.position.set(0.9, -0.2, 0);
+  garnish.rotation.z = Math.PI * 0.3;
+  group.add(garnish);
+
+  group.position.y = -0.3;
+
+  // Change cocktail color on hover
+  document.querySelectorAll('.cocktail-item').forEach((item, i) => {
+    item.addEventListener('mouseenter', () => {
+      liquidMat.color.setHex(liquidColors[i % liquidColors.length]);
+    });
+  });
+
+  function tick(t) {
+    requestAnimationFrame(tick);
+    group.rotation.y = Math.sin(t * 0.0004) * 0.3;
+    group.position.y = -0.3 + Math.sin(t * 0.001) * 0.08;
+    gold.position.x = Math.sin(t * 0.0007) * 4;
+    renderer.render(scene, camera);
+  }
+  tick(0);
+})();
+
+/* =============================================
+   THREE.JS — AMBIANCE CANVASES
+============================================= */
+function initAmbianceCanvas(id, color1, color2, color3) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+  camera.position.z = 5;
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.1));
+  const p1 = new THREE.PointLight(color1, 3, 12);
+  p1.position.set(2, 2, 3);
+  scene.add(p1);
+  const p2 = new THREE.PointLight(color2, 2, 10);
+  p2.position.set(-2, -1, 2);
+  scene.add(p2);
+
+  // Abstract geometric shapes
+  const shapes = [];
+  const geos = [
+    new THREE.IcosahedronGeometry(0.8, 1),
+    new THREE.OctahedronGeometry(0.7, 0),
+    new THREE.TetrahedronGeometry(0.9, 0),
+    new THREE.BoxGeometry(0.8, 0.8, 0.8),
+  ];
+  for (let i = 0; i < 6; i++) {
+    const geo = geos[i % geos.length];
+    const mat = new THREE.MeshStandardMaterial({
+      color: i % 2 === 0 ? color1 : color3,
+      metalness: 0.8,
+      roughness: 0.2,
+      wireframe: i > 3,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 2);
+    mesh.userData = { vx: (Math.random() - 0.5) * 0.003, vy: (Math.random() - 0.5) * 0.003 };
+    shapes.push(mesh);
+    scene.add(mesh);
+  }
+
+  function tick(t) {
+    requestAnimationFrame(tick);
+    shapes.forEach((s, i) => {
+      s.rotation.x += 0.003 + i * 0.001;
+      s.rotation.y += 0.004 + i * 0.0008;
+      s.position.x += s.userData.vx;
+      s.position.y += s.userData.vy;
+      if (Math.abs(s.position.x) > 4) s.userData.vx *= -1;
+      if (Math.abs(s.position.y) > 4) s.userData.vy *= -1;
+    });
+    p1.position.x = Math.sin(t * 0.0005) * 3;
+    p1.position.y = Math.cos(t * 0.0007) * 2;
+    renderer.render(scene, camera);
+  }
+  tick(0);
+}
+
+initAmbianceCanvas('amb-canvas-1', 0xc8a45a, 0x8b1a1a, 0x3a2510);
+initAmbianceCanvas('amb-canvas-2', 0x3a1a0a, 0xc8a45a, 0x1a0f05);
+initAmbianceCanvas('amb-canvas-3', 0x1a3a1a, 0x4a8a4a, 0x0a2010);
+
+/* =============================================
+   THREE.JS — CHEF CANVAS (Cooking scene)
+============================================= */
+(function initChef() {
+  const canvas = document.getElementById('chef-canvas');
+  if (!canvas) return;
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+  camera.position.set(0, 0.5, 8);
+
+  scene.add(new THREE.AmbientLight(0xfff5e0, 0.2));
+  const warm = new THREE.PointLight(0xff8c00, 3, 20);
+  warm.position.set(0, 3, 3);
+  scene.add(warm);
+  const cool = new THREE.PointLight(0xc8a45a, 2, 15);
+  cool.position.set(-3, 0, 2);
+  scene.add(cool);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  // Pan
+  const panBodyGeo = new THREE.CylinderGeometry(1.5, 1.2, 0.4, 32);
+  const panMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, metalness: 0.95, roughness: 0.1 });
+  const pan = new THREE.Mesh(panBodyGeo, panMat);
+  pan.position.y = -1;
+  group.add(pan);
+
+  // Pan rim
+  const rimGeo = new THREE.TorusGeometry(1.5, 0.08, 8, 32);
+  const rim = new THREE.Mesh(rimGeo, new THREE.MeshStandardMaterial({ color: 0x2a2a2a, metalness: 0.9, roughness: 0.15 }));
+  rim.position.y = -0.8;
+  group.add(rim);
+
+  // Handle
+  const handleGeo = new THREE.CylinderGeometry(0.07, 0.07, 2.5, 12);
+  const handle = new THREE.Mesh(handleGeo, new THREE.MeshStandardMaterial({ color: 0x2a1a0a, roughness: 0.8, metalness: 0 }));
+  handle.rotation.z = Math.PI * 0.5;
+  handle.position.set(2.3, -0.9, 0);
+  group.add(handle);
+
+  // Food in pan (various spheres)
+  const foodItems = [];
+  const foodColors = [0xff6b35, 0xffd700, 0x8b4513, 0xff4500, 0x228b22];
+  for (let i = 0; i < 8; i++) {
+    const r = 0.15 + Math.random() * 0.2;
+    const geo = new THREE.SphereGeometry(r, 16, 16);
+    const mat = new THREE.MeshStandardMaterial({
+      color: foodColors[i % foodColors.length],
+      roughness: 0.7,
+      metalness: 0.05,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    const angle = (i / 8) * Math.PI * 2;
+    mesh.position.set(Math.cos(angle) * 0.7 + (Math.random() - 0.5) * 0.3, -0.7, Math.sin(angle) * 0.6 + (Math.random() - 0.5) * 0.3);
+    mesh.userData.baseY = mesh.position.y;
+    mesh.userData.speed = 0.3 + Math.random() * 0.5;
+    mesh.userData.phase = Math.random() * Math.PI * 2;
+    foodItems.push(mesh);
+    group.add(mesh);
+  }
+
+  // Steam particles
+  const steamParticles = [];
+  for (let i = 0; i < 20; i++) {
+    const geo = new THREE.SphereGeometry(0.04, 6, 6);
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.15,
+      roughness: 1,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.userData = {
+      x: (Math.random() - 0.5) * 2.4,
+      y: -0.5,
+      speed: 0.008 + Math.random() * 0.01,
+      phase: Math.random() * Math.PI * 2,
+      life: Math.random(),
+    };
+    mesh.position.set(mesh.userData.x, mesh.userData.y, 0);
+    steamParticles.push(mesh);
+    group.add(mesh);
+  }
+
+  // Flame glow
+  const flameLight = new THREE.PointLight(0xff4500, 0, 5);
+  flameLight.position.set(0, -2, 0);
+  group.add(flameLight);
+
+  function tick(t) {
+    requestAnimationFrame(tick);
+    const time = t * 0.001;
+
+    group.rotation.y = Math.sin(time * 0.3) * 0.2;
+
+    foodItems.forEach(f => {
+      f.position.y = f.userData.baseY + Math.sin(time * f.userData.speed + f.userData.phase) * 0.05;
+      f.rotation.y += 0.01;
+    });
+
+    steamParticles.forEach(s => {
+      s.userData.life += s.userData.speed;
+      if (s.userData.life > 1) { s.userData.life = 0; s.userData.x = (Math.random() - 0.5) * 2.4; }
+      const l = s.userData.life;
+      s.position.x = s.userData.x + Math.sin(time * 2 + s.userData.phase) * 0.2;
+      s.position.y = -0.5 + l * 3;
+      s.material.opacity = 0.2 * (1 - l);
+      const scale = 0.5 + l * 2;
+      s.scale.set(scale, scale, scale);
+    });
+
+    flameLight.intensity = 1.5 + Math.sin(time * 8) * 0.5;
+    warm.position.x = Math.sin(time * 0.5) * 3;
+    renderer.render(scene, camera);
+  }
+  tick(0);
+})();
+
+/* =============================================
+   THREE.JS — GALLERY CANVAS (3D Photo Wall)
+============================================= */
+(function initGallery() {
+  const canvas = document.getElementById('gallery-canvas');
+  if (!canvas) return;
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+  renderer.setClearColor(0x0a0806);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, canvas.clientWidth / canvas.clientHeight, 0.1, 200);
+  camera.position.set(0, 0, 8);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+  const p1 = new THREE.PointLight(0xc8a45a, 3, 20);
+  p1.position.set(5, 3, 5);
+  scene.add(p1);
+  const p2 = new THREE.PointLight(0xff4400, 1.5, 15);
+  p2.position.set(-5, -2, 3);
+  scene.add(p2);
+
+  // Gallery panels
+  const panelColors = [
+    0x1a0f05, 0x0d0a05, 0x150c08, 0x1e1208, 0x120d04,
+    0x1a0f08, 0x0e0a04, 0x180e06, 0x1c1008, 0x100c04,
+    0x14100a, 0x1a0f06,
+  ];
+  const goldAccents = [0xc8a45a, 0x8a6e35, 0xe8c97a, 0xd4a455];
+  const panels = [];
+  const N = 12;
+
+  for (let i = 0; i < N; i++) {
+    const w = 1.8 + Math.random() * 0.6;
+    const h = 2.2 + Math.random() * 0.8;
+    const geo = new THREE.BoxGeometry(w, h, 0.08);
+    const mat = new THREE.MeshStandardMaterial({
+      color: panelColors[i],
+      metalness: 0.3,
+      roughness: 0.7,
+    });
+    const panel = new THREE.Mesh(geo, mat);
+
+    // Gold frame
+    const frameGeo = new THREE.BoxGeometry(w + 0.15, h + 0.15, 0.04);
+    const frameMat = new THREE.MeshStandardMaterial({
+      color: goldAccents[i % goldAccents.length],
+      metalness: 0.95,
+      roughness: 0.15,
+    });
+    const frame = new THREE.Mesh(frameGeo, frameMat);
+    frame.position.z = -0.02;
+    panel.add(frame);
+
+    const angle = (i / N) * Math.PI * 2;
+    const radius = 6;
+    panel.position.set(Math.cos(angle) * radius, (Math.random() - 0.5) * 3, Math.sin(angle) * radius);
+    panel.rotation.y = -angle;
+    panel.userData = { angle, speed: 0.0003 + Math.random() * 0.0002, baseY: panel.position.y };
+    panels.push(panel);
+    scene.add(panel);
+  }
+
+  // Mouse drag
+  let isDragging = false;
+  let lastX = 0;
+  let rotVelocity = 0;
+
+  canvas.addEventListener('mousedown', e => { isDragging = true; lastX = e.clientX; });
+  canvas.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    rotVelocity = (e.clientX - lastX) * 0.005;
+    lastX = e.clientX;
+  });
+  canvas.addEventListener('mouseup', () => { isDragging = false; });
+  canvas.addEventListener('touchstart', e => { isDragging = true; lastX = e.touches[0].clientX; });
+  canvas.addEventListener('touchmove', e => {
+    if (!isDragging) return;
+    rotVelocity = (e.touches[0].clientX - lastX) * 0.005;
+    lastX = e.touches[0].clientX;
+    e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener('touchend', () => { isDragging = false; });
+
+  let baseAngle = 0;
+
+  function tick(t) {
+    requestAnimationFrame(tick);
+    const time = t * 0.001;
+    if (!isDragging) rotVelocity *= 0.95;
+    baseAngle += isDragging ? rotVelocity : 0.003 + rotVelocity;
+
+    panels.forEach((p, i) => {
+      const a = p.userData.angle + baseAngle;
+      const radius = 6;
+      p.position.x = Math.cos(a) * radius;
+      p.position.z = Math.sin(a) * radius;
+      p.position.y = p.userData.baseY + Math.sin(time * p.userData.speed * 1000 * 0.2 + i) * 0.3;
+      p.rotation.y = -a;
+    });
+
+    p1.position.x = Math.sin(time * 0.4) * 6;
+    p1.position.z = Math.cos(time * 0.4) * 6;
+    renderer.render(scene, camera);
+  }
+  tick(0);
+
+  window.addEventListener('resize', () => {
+    camera.aspect = canvas.clientWidth / canvas.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+  });
+})();
+
+/* =============================================
+   THREE.JS — MAP CANVAS (Tbilisi abstract map)
+============================================= */
+(function initMap() {
+  const canvas = document.getElementById('map-canvas');
+  if (!canvas) return;
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+  camera.position.set(0, 5, 8);
+  camera.lookAt(0, 0, 0);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.3));
+  const gold = new THREE.PointLight(0xc8a45a, 2, 20);
+  gold.position.set(2, 6, 4);
+  scene.add(gold);
+
+  // Ground plane
+  const groundGeo = new THREE.PlaneGeometry(14, 14);
+  const groundMat = new THREE.MeshStandardMaterial({ color: 0x0a0806, roughness: 0.9 });
+  const ground = new THREE.Mesh(groundGeo, groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  scene.add(ground);
+
+  // Grid lines
+  const gridMat = new THREE.LineBasicMaterial({ color: 0x1a1408, transparent: true, opacity: 0.8 });
+  for (let x = -6; x <= 6; x += 1.5) {
+    const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 0.01, -7), new THREE.Vector3(x, 0.01, 7)]);
+    scene.add(new THREE.Line(geo, gridMat));
+  }
+  for (let z = -6; z <= 6; z += 1.5) {
+    const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-7, 0.01, z), new THREE.Vector3(7, 0.01, z)]);
+    scene.add(new THREE.Line(geo, gridMat));
+  }
+
+  // Buildings
+  const buildingMat = new THREE.MeshStandardMaterial({ color: 0x1a1410, metalness: 0.2, roughness: 0.8 });
+  const buildingPositions = [
+    [-3, 0.4, -2], [3, 0.6, -3], [-1.5, 0.3, 2], [4, 0.5, 1], [-4, 0.35, 1],
+    [1.5, 0.7, -1], [-2, 0.45, -3.5], [2.5, 0.4, 2.5], [0, 0.5, 3.5], [4.5, 0.3, -1],
+  ];
+  buildingPositions.forEach(([x, hy, z]) => {
+    const w = 0.4 + Math.random() * 0.5;
+    const d = 0.4 + Math.random() * 0.4;
+    const geo = new THREE.BoxGeometry(w, hy * 2, d);
+    const mesh = new THREE.Mesh(geo, buildingMat.clone());
+    mesh.material.color.setHex(0x120d08 + Math.floor(Math.random() * 0x080604));
+    mesh.position.set(x, hy, z);
+    scene.add(mesh);
+
+    // Window lights
+    const winLight = new THREE.PointLight(0xffd89b, 0.3, 2);
+    winLight.position.set(x, hy * 1.5, z);
+    scene.add(winLight);
+  });
+
+  // Marker for Samsara
+  const markerGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.6, 8);
+  const markerMat = new THREE.MeshStandardMaterial({ color: 0xc8a45a, emissive: 0xc8a45a, emissiveIntensity: 0.8 });
+  const marker = new THREE.Mesh(markerGeo, markerMat);
+  marker.position.set(0, 0.3, 0);
+  scene.add(marker);
+
+  const glowLight = new THREE.PointLight(0xc8a45a, 2, 3);
+  glowLight.position.set(0, 0.8, 0);
+  scene.add(glowLight);
+
+  // Ring pulse at marker
+  const pulseGeo = new THREE.RingGeometry(0.1, 0.2, 32);
+  const pulseMat = new THREE.MeshBasicMaterial({ color: 0xc8a45a, transparent: true, opacity: 0.8, side: THREE.DoubleSide });
+  const pulse = new THREE.Mesh(pulseGeo, pulseMat);
+  pulse.rotation.x = -Math.PI / 2;
+  pulse.position.y = 0.02;
+  scene.add(pulse);
+
+  function tick(t) {
+    requestAnimationFrame(tick);
+    const time = t * 0.001;
+    const s = 1 + Math.sin(time * 2) * 0.8;
+    pulse.scale.set(s * 4, s * 4, 1);
+    pulseMat.opacity = 0.5 * (1 - (s - 0.2) / 1.8);
+    marker.position.y = 0.3 + Math.sin(time * 2) * 0.08;
+    camera.position.x = Math.sin(time * 0.15) * 1.5;
+    camera.lookAt(0, 0, 0);
+    renderer.render(scene, camera);
+  }
+  tick(0);
+})();
+
+/* =============================================
+   THREE.JS — RESERVATION BG CANVAS
+============================================= */
+(function initRes() {
+  const canvas = document.getElementById('res-canvas');
+  if (!canvas) return;
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+  camera.position.z = 6;
+
+  const p1 = new THREE.PointLight(0xc8a45a, 2, 15);
+  p1.position.set(3, 2, 3);
+  scene.add(p1);
+  const p2 = new THREE.PointLight(0x8b1a1a, 1.5, 12);
+  p2.position.set(-3, -2, 2);
+  scene.add(p2);
+
+  const geos = [];
+  for (let i = 0; i < 20; i++) {
+    const geo = new THREE.IcosahedronGeometry(0.1 + Math.random() * 0.35, 0);
+    const mat = new THREE.MeshStandardMaterial({
+      color: i % 3 === 0 ? 0xc8a45a : i % 3 === 1 ? 0x3a2510 : 0x1a0f05,
+      metalness: 0.8,
+      roughness: 0.2,
+      wireframe: Math.random() > 0.6,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 3);
+    mesh.userData = {
+      vx: (Math.random() - 0.5) * 0.005,
+      vy: (Math.random() - 0.5) * 0.005,
+      rx: Math.random() * 0.01,
+      ry: Math.random() * 0.01,
+    };
+    geos.push(mesh);
+    scene.add(mesh);
+  }
+
+  function tick(t) {
+    requestAnimationFrame(tick);
+    geos.forEach(m => {
+      m.position.x += m.userData.vx;
+      m.position.y += m.userData.vy;
+      if (Math.abs(m.position.x) > 6) m.userData.vx *= -1;
+      if (Math.abs(m.position.y) > 5) m.userData.vy *= -1;
+      m.rotation.x += m.userData.rx;
+      m.rotation.y += m.userData.ry;
+    });
+    renderer.render(scene, camera);
+  }
+  tick(0);
+})();
+
+/* =============================================
+   RESIZE HANDLERS
+============================================= */
+window.addEventListener('resize', () => {
+  document.querySelectorAll('canvas').forEach(canvas => {
+    if (canvas.style.position === 'absolute' || canvas.parentElement) {
+      // handled per-renderer above
+    }
+  });
+});
+
+/* =============================================
+   SMOOTH PARALLAX ON HERO BG
+============================================= */
+window.addEventListener('scroll', () => {
+  const hero = document.getElementById('hero');
+  const scrollY = window.scrollY;
+  if (scrollY < window.innerHeight * 1.5) {
+    hero.style.transform = `translateY(${scrollY * 0.35}px)`;
+  }
+});
+
+</script>
+</body>
+</html>
